@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result | PhishGuard AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f0f6ff;
+            color: #17345f;
+        }
+
+        nav {
+            background: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: #075bd4;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #17345f;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 55px auto;
+            padding: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 18px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(0, 50, 120, 0.10);
+        }
+
+        .status-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .result-card h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .bad {
+            color: #dc2626;
+        }
+
+        .good {
+            color: #159447;
+        }
+
+        .description {
+            color: #64748b;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .url-box {
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+            margin-bottom: 28px;
+            text-align: left;
+        }
+
+        .brand-result {
+            background: white;
+            padding: 22px;
+            margin-top: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            text-align: left;
+        }
+
+        .brand-result h3 {
+            color: #1e293b;
+            margin-bottom: 18px;
+        }
+
+        .brand-warning {
+            background: #fff1f0;
+            border-left: 5px solid #dc2626;
+            padding: 16px;
+            border-radius: 8px;
+            color: #991b1b;
+        }
+
+        .brand-success {
+            background: #ecfdf5;
+            border-left: 5px solid #16a34a;
+            padding: 16px;
+            border-radius: 8px;
+            color: #166534;
+        }
+
+        .brand-result p {
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .probability-section {
+            text-align: left;
+            margin-top: 25px;
+        }
+
+        .probability-section h3 {
+            margin-bottom: 18px;
+        }
+
+        .probability {
+            margin-bottom: 22px;
+        }
+
+        .probability-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            font-size: 15px;
+        }
+
+        .progress {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .phishing-bar {
+            background: #ef4444;
+        }
+
+        .legitimate-bar {
+            background: #22a05a;
+        }
+
+        .warning {
+            margin-top: 25px;
+            padding: 17px;
+            background: #fff7ed;
+            color: #9a3412;
+            border-radius: 10px;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .ai-button-container {
+            margin-top: 28px;
+        }
+
+        #getAdviceBtn {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #getAdviceBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+        }
+
+        #getAdviceBtn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .ai-assistant {
+            display: none;
+            margin-top: 25px;
+            padding: 25px;
+            background: #f8fbff;
+            border: 1px solid #dbeafe;
+            border-radius: 15px;
+            text-align: left;
+        }
+
+        .assistant-heading {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #dbeafe;
+            margin-bottom: 20px;
+        }
+
+        .assistant-icon {
+            font-size: 35px;
+        }
+
+        .assistant-heading h2 {
+            font-size: 21px;
+            color: #075bd4;
+            margin-bottom: 5px;
+        }
+
+        .assistant-heading p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .ai-section {
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .ai-section h3 {
+            margin-bottom: 8px;
+            color: #1e3a8a;
+            font-size: 16px;
+        }
+
+        .ai-section p,
+        .ai-section li {
+            line-height: 1.6;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .ai-section ul {
+            padding-left: 22px;
+        }
+
+        #aiLoading {
+            display: none;
+            color: #2563eb;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        #aiError {
+            color: #dc2626;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 28px;
+            padding: 14px 25px;
+            background: #075bd4;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+        }
+
+        .button:hover {
+            background: #0345a8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .result-card {
+                padding: 24px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">🛡️ PhishGuard AI</div>
+        <a href="/">Home</a>
+    </nav>
+
+    <div class="container">
+
+        <div class="result-card">
+
+            <!-- FINAL RESULT -->
+
+            {% if final_status == "Likely Safe" %}
+
+                <div class="status-icon">✅</div>
+
+                <h1 class="good">This Link Appears Likely Safe</h1>
+
+                <p class="description">
+                    This domain matches a known brand in our trusted
+                    domain database. However, this does not guarantee
+                    complete website safety.
+                </p>
+
+            {% else %}
+
+                <div class="status-icon">⚠️</div>
+
+                <h1 class="bad">This Link Looks Suspicious!</h1>
+
+                <p class="description">
+                    Our AI detected warning signs in this link.
+                    Avoid opening it or sharing personal information.
+                </p>
+
+            {% endif %}
+
+
+            <!-- ANALYZED URL -->
+
+            <div class="url-box">
+                <strong>Analyzed Link:</strong>
+                <p>{{ url }}</p>
+            </div>
+
+
+            <!-- BRAND IMPERSONATION RESULT -->
+
+            <div class="brand-result">
+
+                <h3>🏷️ Brand Impersonation Check</h3>
+
+                {% if brand_result.status == 'match' %}
+
+                    <div class="brand-success">
+                        <strong>✓ Known Brand Domain Match</strong>
+                        <p>{{ brand_result.message }}</p>
+                    </div>
+
+                {% elif brand_result.status == 'mismatch' %}
+
+                    <div class="brand-warning">
+                        <strong>⚠️ Potential Brand Mismatch</strong>
+                        <p>{{ brand_result.message }}</p>
+                    </div>
+
+                {% else %}
+
+                    <div class="brand-success">
+                        <strong>ℹ️ No Known Brand Detected</strong>
+                        <p>{{ brand_result.message }}</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- ML MODEL RESULTS -->
+
+            <div class="probability-section">
+
+                <h3>AI Analysis Results</h3>
+
+                <p style="font-size: 13px; color: #64748b; margin-bottom: 18px;">
+                    These scores represent the machine learning model's
+                    prediction based on URL features.
+                </p>
+
+                <div class="probability">
+
+                    <div class="probability-label">
+                        <span>Phishing Risk</span>
+                        <strong>{{ phishing_probability }}%</strong>
+                    </div>
+
+                    <div class="progress">
+                        <div class="bar phishing-bar"
+                             style="width: {{ phishing_probability }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="probability">
+
+                    <div class="probability-label">
+                        <span>Legitimate Score</span>
+                        <strong>{{ legitimate_probability }}%</strong>
+                    </div>
+
+                    <div class="progress">
+                        <div class="bar legitimate-bar"
+                             style="width: {{ legitimate_probability }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SAFETY NOTICE -->
+
+            <div class="warning">
+                <strong>Stay Safe Online!</strong>
+                <br>
+                A known-domain match is not a complete security
+                verification. Never share passwords, OTPs or banking
+                details through unexpected links. Always check the
+                website address carefully.
+            </div>
+
+
+            <!-- AI ASSISTANT BUTTON -->
+
+            <div class="ai-button-container">
+
+                <button type="button"
+                        id="getAdviceBtn"
+                        onclick="getAIAdvice()">
+                    🤖 Get AI Safety Advice
+                </button>
+
+            </div>
+
+
+            <!-- AI ASSISTANT RESULT -->
+
+            <div class="ai-assistant" id="aiAssistant">
+
+                <div class="assistant-heading">
+
+                    <span class="assistant-icon">🤖</span>
+
+                    <div>
+                        <h2>PhishGuard AI Assistant</h2>
+                        <p>Understanding your link analysis</p>
+                    </div>
+
+                </div>
+
+                <p id="aiLoading">
+                    Analyzing your link and preparing safety suggestions...
+                </p>
+
+                <div id="aiAdviceContent"></div>
+
+                <p id="aiError"></p>
+
+            </div>
+
+
+            <a href="/" class="button">← Analyze Another Link</a>
+
+        </div>
+
+    </div>
+
+
+    <footer>
+        PhishGuard AI | Smart Detection. Safer Browsing.
+    </footer>
+
+
+    <script>
+
+        async function getAIAdvice() {
+
+            const button = document.getElementById("getAdviceBtn");
+            const assistant = document.getElementById("aiAssistant");
+            const loading = document.getElementById("aiLoading");
+            const content = document.getElementById("aiAdviceContent");
+            const error = document.getElementById("aiError");
+
+            assistant.style.display = "block";
+            loading.style.display = "block";
+
+            content.replaceChildren();
+            error.textContent = "";
+
+            button.disabled = true;
+            button.textContent = "Analyzing...";
+
+            try {
+
+                const response = await fetch("/get-advice", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        url: {{ url | tojson }}
+                    })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "Unable to analyze this link."
+                    );
+                }
+
+                const advice = data.advice;
+
+
+                // Create a section with heading and paragraph
+
+                function addTextSection(heading, message) {
+
+                    const section = document.createElement("div");
+                    section.className = "ai-section";
+
+                    const title = document.createElement("h3");
+                    title.textContent = heading;
+
+                    const paragraph = document.createElement("p");
+                    paragraph.textContent = message;
+
+                    section.appendChild(title);
+                    section.appendChild(paragraph);
+
+                    content.appendChild(section);
+                }
+
+
+                // Create a section with a list
+
+                function addListSection(heading, items) {
+
+                    const section = document.createElement("div");
+                    section.className = "ai-section";
+
+                    const title = document.createElement("h3");
+                    title.textContent = heading;
+
+                    const list = document.createElement("ul");
+
+                    items.forEach(function(item) {
+
+                        const li = document.createElement("li");
+                        li.textContent = item;
+
+                        list.appendChild(li);
+
+                    });
+
+                    section.appendChild(title);
+                    section.appendChild(list);
+
+                    content.appendChild(section);
+                }
+
+
+                addTextSection(
+                    "🔍 Why was this link flagged?",
+                    advice.explanation
+                );
+
+                addTextSection(
+                    "💡 What could be the possible intention?",
+                    advice.possible_intention
+                );
+
+                addListSection(
+                    "⚠️ Detected Warning Signs",
+                    advice.warnings
+                );
+
+                addListSection(
+                    "🔎 Why were these warning signs detected?",
+                    advice.reasons
+                );
+
+                addListSection(
+                    "🛡️ How can you stay safe?",
+                    advice.safety_tips
+                );
+
+            }
+
+            catch (err) {
+
+                error.textContent = err.message;
+
+            }
+
+            finally {
+
+                loading.style.display = "none";
+
+                button.disabled = false;
+                button.textContent = "🤖 Get AI Safety Advice";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>
